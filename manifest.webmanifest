@@ -1,0 +1,17 @@
+{
+  "name": "PanelFlow — Manga Translator",
+  "short_name": "PanelFlow",
+  "description": "BYOK Gemini manga, manhwa, and webtoon translator with clean typesetting and HQ redraw.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c0d10",
+  "theme_color": "#0c0d10",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%2312151e'/%3E%3Cpath d='M40 52h112a16 16 0 0 1 16 16v52a16 16 0 0 1-16 16H94l-28 24v-24H40a16 16 0 0 1-16-16V68a16 16 0 0 1 16-16Z' fill='%23ffffff'/%3E%3Ctext x='96' y='108' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='44' fill='%230c0d10'%3EJP→EN%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

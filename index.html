@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0d10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>PanelFlow — Manga Translator (BYOK Gemini)</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@400;700&family=Bangers&family=Chakra+Petch:wght@500;700&family=Comic+Neue:ital,wght@0,700;1,700&family=Inter:wght@400;500;600;700&family=Permanent+Marker&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --surface: #151821;
+      --surface-2: #1d2230;
+      --border: #2a3042;
+      --text: #f3f5fa;
+      --muted: #98a2b8;
+      --accent: #6c8cff;
+      --accent-2: #8c6cff;
+      --danger: #ff6b7a;
+      --ok: #4ad295;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100%;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(12, 13, 16, 0.88);
+      border-bottom: 1px solid var(--border);
+      padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+    }
+    .bar {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(108, 140, 255, 0.14);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .bar-actions { display: flex; gap: 8px; align-items: center; }
+
+    button, select, input {
+      font: inherit;
+      color: var(--text);
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: #455070; background: #252c3f; }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-danger { color: var(--danger); border-color: rgba(255, 107, 122, 0.35); }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 14px calc(48px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .field input, .field select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 13px;
+      outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--accent); }
+    .key-row { display: flex; gap: 6px; }
+    .key-row input { flex: 1; }
+    .key-note { font-size: 11.5px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+    .key-note a { color: var(--accent); text-decoration: none; }
+
+    .dropzone {
+      border: 1.5px dashed #394462;
+      background: linear-gradient(180deg, rgba(108, 140, 255, 0.06), rgba(21, 24, 33, 0.6));
+      border-radius: var(--radius);
+      padding: 26px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .dropzone.drag { border-color: var(--accent); background: rgba(108, 140, 255, 0.14); }
+    .dropzone h2 { margin: 0 0 6px; font-size: 16px; }
+    .dropzone p { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+    .dropzone-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .status-pill {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pages {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .page-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .page-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .page-title {
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .page-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 220px;
+    }
+    .tag {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .tag.done { background: rgba(74, 210, 149, 0.16); color: var(--ok); }
+    .tag.err { background: rgba(255, 107, 122, 0.16); color: var(--danger); }
+    .tag.busy { background: rgba(108, 140, 255, 0.18); color: var(--accent); }
+
+    .page-controls { display: flex; gap: 6px; flex-wrap: wrap; }
+    .canvas-wrap {
+      position: relative;
+      background: #07080a;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 160px;
+    }
+    .canvas-wrap canvas, .canvas-wrap img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .canvas-wrap canvas.editable { cursor: pointer; }
+    .page-err {
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--danger);
+      background: rgba(255, 107, 122, 0.08);
+      border-top: 1px solid rgba(255, 107, 122, 0.2);
+    }
+    .page-hint {
+      padding: 8px 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    dialog {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: min(92vw, 440px);
+      padding: 16px;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px); }
+    dialog textarea {
+      width: 100%;
+      min-height: 92px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font: inherit;
+      resize: vertical;
+    }
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="brand">
+        <span>PanelFlow</span>
+        <span class="badge">BYOK Gemini</span>
+      </div>
+      <div class="bar-actions">
+        <button id="toggleSettingsBtn" class="btn btn-sm" type="button">Settings</button>
+        <button id="translateAllBtn" class="btn btn-primary btn-sm" type="button" disabled>Translate All</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="settingsPanel" class="panel">
+      <div class="settings-grid">
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="apiKey">Gemini API Key (saved only on this device)</label>
+          <div class="key-row">
+            <input id="apiKey" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false" />
+            <button id="toggleKeyBtn" class="btn btn-sm" type="button">Show</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="modeSelect">Default Mode</label>
+          <select id="modeSelect">
+            <option value="canvas" selected>Fast Typeset (Canvas + Editable)</option>
+            <option value="redraw">HQ Redraw (Nano Banana Image Edit)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="visionModel">Typeset Model</label>
+          <select id="visionModel">
+            <option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite (Fastest)</option>
+            <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Balanced)</option>
+            <option value="gemini-4-carbon">Gemini 4 Carbon (High Accuracy)</option>
+            <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (Lightweight)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="redrawModel">HQ Redraw Model</label>
+          <select id="redrawModel">
+            <option value="gemini-nano-banana-2.1" selected>Nano Banana 2.1 (Balanced)</option>
+            <option value="gemini-3.1-flash-lite-image">Nano Banana 2 Lite (Fast)</option>
+            <option value="gemini-3-pro-image">Nano Banana Pro (Max Quality)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="fontPreset">Manga Font Style</label>
+          <select id="fontPreset">
+            <option value="manga" selected>Manga Classic (Comic + Bangers)</option>
+            <option value="webtoon">Webtoon Clean (Balsamiq + Sans)</option>
+            <option value="bold">Action Bold (Marker + Bangers)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="sourceLang">Source Language</label>
+          <select id="sourceLang">
+            <option value="Auto" selected>Auto-Detect (KR / JP / CN / ES / ID...)</option>
+            <option value="Korean">Korean (Manhwa)</option>
+            <option value="Japanese">Japanese (Manga)</option>
+            <option value="Chinese">Chinese (Manhua)</option>
+            <option value="Spanish">Spanish</option>
+            <option value="Indonesian">Indonesian</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="targetLang">Translate To</label>
+          <input id="targetLang" type="text" value="English" />
+        </div>
+      </div>
+      <div class="key-note">
+        Requests go straight from your browser to Google's Gemini API (<code>generativelanguage.googleapis.com</code>). Tall webtoon strips are sliced automatically for crisp text detection.
+      </div>
+    </section>
+
+    <section id="dropzone" class="dropzone" tabindex="0">
+      <input id="fileInput" type="file" accept="image/*" multiple class="hidden" />
+      <h2>Drop manga or webtoon panels here</h2>
+      <p>Tap to pick from Gallery / Files, drag &amp; drop multiple pages, or press <strong>Ctrl+V</strong> to paste a screenshot.</p>
+      <div class="dropzone-actions">
+        <button id="pickBtn" class="btn btn-primary" type="button">Choose Images</button>
+        <button id="clearAllBtn" class="btn btn-danger hidden" type="button">Clear Pages</button>
+      </div>
+    </section>
+
+    <div id="toolbar" class="toolbar hidden">
+      <div id="globalStatus" class="status-pill">0 pages loaded</div>
+      <div style="display:flex; gap:8px;">
+        <button id="downloadAllBtn" class="btn btn-sm" type="button" disabled>Download Translated</button>
+      </div>
+    </div>
+
+    <section id="pages" class="pages"></section>
+  </main>
+
+  <dialog id="editDialog">
+    <h3 style="margin:0 0 6px; font-size:15px;">Edit Bubble Text</h3>
+    <div id="editOriginal" style="font-size:12px; color:var(--muted); margin-bottom:10px;"></div>
+    <textarea id="editText" placeholder="Translated dialogue..."></textarea>
+    <div class="dialog-actions">
+      <button id="editDeleteBtn" class="btn btn-sm btn-danger" type="button">Remove Box</button>
+      <button id="editCancelBtn" class="btn btn-sm" type="button">Cancel</button>
+      <button id="editSaveBtn" class="btn btn-sm btn-primary" type="button">Update</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>PanelFlow</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      width: 310px;
+      background: #0c0d10;
+      color: #f3f5fa;
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 12px;
+      font-size: 13px;
+    }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .title { font-weight: 700; font-size: 15px; }
+    .pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(108, 140, 255, 0.16);
+      color: #8aa6ff;
+      font-weight: 600;
+    }
+    .group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 9px; }
+    label { font-size: 11.5px; color: #98a2b8; font-weight: 600; }
+    input, select {
+      width: 100%;
+      background: #151821;
+      color: #f3f5fa;
+      border: 1px solid #2a3042;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font: inherit;
+      font-size: 12.5px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: #6c8cff; }
+    .row { display: flex; gap: 6px; }
+    .row > * { flex: 1; }
+    .actions { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+    button {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid #2a3042;
+      background: #1d2230;
+      color: #f3f5fa;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #262d40; }
+    button.primary {
+      background: linear-gradient(135deg, #6c8cff, #8c6cff);
+      border-color: transparent;
+      color: #fff;
+    }
+    button.active {
+      border-color: #4ad295;
+      color: #4ad295;
+      background: rgba(74, 210, 149, 0.12);
+    }
+    button.danger { color: #ff6b7a; border-color: rgba(255, 107, 122, 0.35); }
+    .status {
+      margin-top: 9px;
+      font-size: 11.5px;
+      color: #98a2b8;
+      text-align: center;
+      min-height: 16px;
+    }
+    .tip {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #222738;
+      font-size: 11px;
+      color: #8590a8;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <span class="title">PanelFlow</span>
+    <span class="pill">BYOK Gemini</span>
+  </div>
+
+  <div class="group">
+    <label for="apiKey">Gemini API Key (saved locally)</label>
+    <input id="apiKey" type="password" placeholder="AIza..." autocomplete="off" />
+  </div>
+
+  <div class="group">
+    <label for="mode">Default Mode</label>
+    <select id="mode">
+      <option value="canvas">Fast Typeset (Manga Font Overlay)</option>
+      <option value="redraw">HQ Redraw (Nano Banana Image Edit)</option>
+    </select>
+  </div>
+
+  <div class="row">
+    <div class="group">
+      <label for="visionModel">Fast Model</label>
+      <select id="visionModel">
+        <option value="gemini-3.5-flash-lite">3.5 Flash-Lite (Recommended Free)</option>
+        <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
+        <option value="gemini-4-carbon">Gemini 4 Carbon</option>
+        <option value="gemini-3.1-flash-lite">3.1 Flash-Lite</option>
+      </select>
+    </div>
+    <div class="group">
+      <label for="redrawModel">HQ Model</label>
+      <select id="redrawModel">
+        <option value="gemini-nano-banana-2.1">Nano Banana 2.1</option>
+        <option value="gemini-3.1-flash-lite-image">Nano Banana Lite</option>
+        <option value="gemini-3-pro-image">Nano Banana Pro</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="group">
+      <label for="sourceLang">From</label>
+      <select id="sourceLang">
+        <option value="Auto">Auto-Detect</option>
+        <option value="Korean">Korean</option>
+        <option value="Japanese">Japanese</option>
+        <option value="Chinese">Chinese</option>
+        <option value="Spanish">Spanish</option>
+        <option value="Indonesian">Indonesian</option>
+      </select>
+    </div>
+    <div class="group">
+      <label for="targetLang">To</label>
+      <input id="targetLang" type="text" value="English" />
+    </div>
+  </div>
+
+  <div class="group">
+    <label for="glossary">Series Glossary (optional names/terms)</label>
+    <input id="glossary" type="text" placeholder="e.g. Marion, Lillie, Mana Stone" />
+  </div>
+
+  <div class="actions">
+    <button id="translateChapterBtn" class="primary" type="button">Translate Whole Chapter</button>
+    <button id="autoScrollBtn" type="button">Auto-Translate as I Scroll: OFF</button>
+    <button id="clearBtn" class="danger" type="button">Clear Overlays</button>
+  </div>
+
+  <div id="status" class="status"></div>
+  <div class="tip">
+    Tip: Right-click any panel on MangaDex or MangaFire to translate just that panel (Fast or HQ Redraw), or turn on <strong>Auto-Translate as I Scroll</strong> for hands-free reading.
+  </div>
+
+  <script type="module" src="./popup.js"></script>
+</body>
+</html>

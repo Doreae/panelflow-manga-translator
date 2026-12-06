@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "PanelFlow — Manga Translator (BYOK Gemini)",
+  "version": "1.0.0",
+  "description": "Right-click or auto-translate manga & webtoon chapters directly on MangaDex, MangaFire, and any site using your own Gemini API key.",
+  "permissions": [
+    "storage",
+    "contextMenus",
+    "activeTab",
+    "declarativeNetRequestWithHostAccess"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "PanelFlow — Manga Translator",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["fonts/ComicNeue-Bold.ttf", "translator-core.js"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
